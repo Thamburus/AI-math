@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LLM Architectures - Study Guide</title>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.8;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 60px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        h2 {
+            font-size: 1.8em;
+            color: #fff;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+        
+        h3 {
+            font-size: 1.3em;
+            color: #34495e;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+        
+        p {
+            margin-bottom: 15px;
+            color: #555;
+            font-size: 1.05em;
+        }
+        
+        .intro {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .pattern-section {
+            margin-bottom: 40px;
+            padding: 30px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            border-left: 5px solid #667eea;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .pattern-section:nth-child(odd) {
+            border-left-color: #667eea;
+        }
+        
+        .pattern-section:nth-child(even) {
+            border-left-color: #764ba2;
+        }
+        
+        .formula {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 2px solid #667eea;
+            text-align: center;
+            font-size: 1.2em;
+        }
+        
+        ul {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+        
+        li {
+            margin-bottom: 8px;
+            color: #555;
+        }
+        
+        .memory-trick {
+            background: #fff9e6;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            border-left: 4px solid #f39c12;
+            font-weight: 500;
+        }
+        
+        .core-idea {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            border-left: 4px solid #3498db;
+            font-style: italic;
+        }
+        
+        .goal {
+            background: #f0e8f8;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            border-left: 4px solid #9b59b6;
+            font-weight: 500;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 30px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            font-weight: 600;
+            font-size: 1.05em;
+        }
+        
+        tr:hover {
+            background: #f5f5f5;
+        }
+        
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .mnemonic {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin: 30px 0;
+            text-align: center;
+        }
+        
+        .mnemonic h2, .mnemonic h3 {
+            color: white;
+            background: none;
+            padding: 0;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+        
+        .mnemonic h3 {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+        }
+        
+        .mnemonic ul {
+            list-style: none;
+            margin: 0;
+        }
+        
+        .mnemonic li {
+            color: white;
+            font-size: 1.1em;
+            margin: 10px 0;
+        }
+        
+        .model-list {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border: 1px solid #ddd;
+        }
+        
+        hr {
+            border: none;
+            border-top: 2px solid #e0e0e0;
+            margin: 40px 0;
+        }
+        
+        .conclusion {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            text-align: center;
+            font-weight: 500;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+        
+        .pattern-number {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 45px;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-right: 10px;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                max-width: 100%;
+                padding: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⭐ THE 5–PATTERN SYSTEM TO LEARN ALL LLMs</h1>
+        
+        <div class="intro">
+            <p>Here is the <strong>clearest, simplest, most powerful pattern</strong> for learning <strong>every LLM architecture</strong> (GPT, LLaMA, DeepSeek, Mamba, Hyena, MoE, etc.).</p>
+            <p style="margin-bottom: 0;">If you learn <strong>this pattern</strong>, you never need to memorize 50+ models — you will <strong>understand all of them by category</strong>.</p>
+        </div>
+
+        <p style="text-align: center; font-size: 1.2em; margin: 30px 0;">Every Large Language Model fits into <strong>ONE</strong> of these 5 patterns:</p>
+
+        <div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 30px; text-align: center;">
+            <p><strong>1️⃣ Transformers</strong></p>
+            <p><strong>2️⃣ Efficient Transformers</strong></p>
+            <p><strong>3️⃣ MoE (Mixture-of-Experts)</strong></p>
+            <p><strong>4️⃣ State-Space Models (SSM)</strong></p>
+            <p><strong>5️⃣ Convolutional / Implicit Models</strong></p>
+            <p style="margin-top: 15px; font-weight: 500;">That's it. Every model is a variation in these 5 buckets.</p>
+        </div>
+
+        <hr>
+
+        <div class="pattern-section">
+            <h2>🧠 PATTERN 1 — Transformers (Standard LLMs)</h2>
+            <div class="core-idea"><strong>Core idea:</strong> Attention: every token attends to every other token.</div>
+            <p><strong>Formula:</strong></p>
+            <div class="formula">$$\text{Attention}(Q,K,V)=\text{softmax}\left(\frac{QK^T}{\sqrt{d}}\right)V$$</div>
+            <p><strong>Includes:</strong></p>
+            <ul>
+                <li>GPT-1/2/3/4</li>
+                <li>LLaMA 1/2/3</li>
+                <li>DeepSeek-R1 (base structure is transformer)</li>
+                <li>Falcon</li>
+                <li>BLOOM</li>
+                <li>T5, BERT (encoder transformers)</li>
+            </ul>
+            <div class="memory-trick">👉 <em>"Everything talks to everything."</em></div>
+        </div>
+
+        <div class="pattern-section">
+            <h2>⚡ PATTERN 2 — Efficient Transformers</h2>
+            <div class="goal"><strong>Goal:</strong> Make attention cheaper than quadratic.</div>
+            <p><strong>How?</strong> By changing one of these:</p>
+            <ul>
+                <li>reduce attention tokens</li>
+                <li>approximate attention</li>
+                <li>sparse patterns</li>
+                <li>kernels</li>
+                <li>locality tricks</li>
+            </ul>
+            <p><strong>Includes:</strong></p>
+            <ul>
+                <li>Longformer (local attention)</li>
+                <li>BigBird (sparse attention)</li>
+                <li>Linformer (linearized attention)</li>
+                <li>Performer (kernel attention)</li>
+                <li>FlashAttention (algorithmic speedup)</li>
+            </ul>
+            <div class="memory-trick">👉 <em>"Transformers but cheaper."</em></div>
+        </div>
+
+        <div class="pattern-section">
+            <h2>🚀 PATTERN 3 — MoE (Mixture-of-Experts)</h2>
+            <div class="goal"><strong>Goal:</strong> Increase model capacity without increasing compute.</div>
+            <p><strong>Mechanism:</strong></p>
+            <ul>
+                <li>Many "experts"</li>
+                <li>A router picks which experts to use</li>
+            </ul>
+            <p><em>Only 2–4 experts fire per token.</em></p>
+            <p><strong>Includes:</strong></p>
+            <ul>
+                <li>DeepSeek-MoE</li>
+                <li>Mixtral 8×7B / 8×22B</li>
+                <li>GLaM</li>
+                <li>Switch Transformer</li>
+            </ul>
+            <div class="memory-trick">👉 <em>"Not all neurons fire — only the chosen experts."</em></div>
+        </div>
+
+        <div class="pattern-section">
+            <h2>🌊 PATTERN 4 — State-Space Models (SSM)</h2>
+            <p><strong>Not transformers.</strong></p>
+            <p>They replace attention with a mathematical recurrence:</p>
+            <div class="formula">$$x_{t+1} = A x_t + B u_t$$</div>
+            <p><strong>Includes:</strong></p>
+            <ul>
+                <li><strong>Mamba</strong> (dominates 2024+ efficiency papers)</li>
+                <li>S4</li>
+                <li>Mega</li>
+                <li>H3</li>
+                <li>Gated SSMs</li>
+            </ul>
+            <p><strong>Why important:</strong></p>
+            <ul>
+                <li>linear time</li>
+                <li>long-context monsters</li>
+                <li>lower compute cost</li>
+                <li>compete with transformers</li>
+            </ul>
+            <div class="memory-trick">👉 <em>"Sequence modeling without attention."</em></div>
+        </div>
+
+        <div class="pattern-section">
+            <h2>🌀 PATTERN 5 — Convolutional / Implicit Models</h2>
+            <p>Replace attention with <strong>fast convolutions or implicit filters</strong>.</p>
+            <p><strong>Includes:</strong></p>
+            <ul>
+                <li><strong>Hyena</strong> (implicit long convolution)</li>
+                <li>HyenaDNA</li>
+                <li>RWKV (RNN-like + attention-like)</li>
+                <li>RetNet (retention mechanism)</li>
+            </ul>
+            <div class="memory-trick">👉 <em>"Attention-like behavior without actual attention."</em></div>
+        </div>
+
+        <hr>
+
+        <h2 style="text-align: center;">🎯 THE ONE-LINE MASTER MEMORY MAP</h2>
+        
+        <div class="mnemonic">
+            <h3>Transformers → Efficient → MoE → SSM → Implicit/Conv</h3>
+            <p style="font-size: 1.1em;">All LLMs =</p>
+            <p style="font-size: 1.1em;"><strong>(Transformer family) or (Not-Transformer family)</strong></p>
+            <p style="font-size: 1.1em; margin-bottom: 0;">And all Not-Transformers = <strong>SSM or Convolution</strong></p>
+            <p style="margin-top: 15px; font-size: 1.05em;">This covers EVERYTHING.</p>
+        </div>
+
+        <hr>
+
+        <h2>🧩 FULL CLASSIFICATION OF FAMOUS MODELS</h2>
+        
+        <h3>1️⃣ Transformers</h3>
+        <div class="model-list">
+            <ul>
+                <li>GPT-1/2/3/4</li>
+                <li>LLaMA 1/2/3</li>
+                <li>DeepSeek-R1</li>
+                <li>Falcon</li>
+                <li>PaLM</li>
+                <li>BERT/T5</li>
+            </ul>
+        </div>
+
+        <h3>2️⃣ Efficient Transformers</h3>
+        <div class="model-list">
+            <ul>
+                <li>Longformer</li>
+                <li>BigBird</li>
+                <li>Performer</li>
+                <li>FlashAttention models</li>
+            </ul>
+        </div>
+
+        <h3>3️⃣ MoE</h3>
+        <div class="model-list">
+            <ul>
+                <li>DeepSeek-MoE</li>
+                <li>Mixtral</li>
+                <li>GLaM</li>
+                <li>Switch Transformers</li>
+            </ul>
+        </div>
+
+        <h3>4️⃣ SSM (State-Space Models)</h3>
+        <div class="model-list">
+            <ul>
+                <li><strong>Mamba</strong></li>
+                <li>S4</li>
+                <li>Mega</li>
+                <li>H3</li>
+            </ul>
+        </div>
+
+        <h3>5️⃣ Implicit / Convolution Models</h3>
+        <div class="model-list">
+            <ul>
+                <li><strong>Hyena</strong></li>
+                <li>RWKV</li>
+                <li>RetNet</li>
+            </ul>
+        </div>
+
+        <hr>
+
+        <h2 style="text-align: center;">🧠 How to memorize EVERYTHING easily</h2>
+
+        <div class="mnemonic" style="margin-top: 20px;">
+            <h3>T → E → M → S → C</h3>
+            <p style="font-size: 1.1em;"><strong>Transformers → Efficient → MoE → State-Space → Convolution</strong></p>
+            <p style="margin-top: 15px; font-size: 1.05em;">If someone shows you a new LLM, it MUST belong to <strong>one</strong> of these 5 groups.</p>
+            <p style="margin-bottom: 0; font-size: 1.05em;">And if you know the group, you understand 80% of the model immediately.</p>
+        </div>
+    </div>
+</body>
+</html>

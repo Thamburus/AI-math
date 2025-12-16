@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linear Regression - Weight Updates Guide</title>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.8;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 60px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        h2 {
+            font-size: 2em;
+            color: #fff;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+        
+        h3 {
+            font-size: 1.4em;
+            color: #667eea;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            padding-left: 15px;
+        }
+        
+        p {
+            margin-bottom: 15px;
+            color: #555;
+            font-size: 1.05em;
+        }
+        
+        .intro {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 5px solid #667eea;
+            font-size: 1.05em;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .formula-block {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 2px solid #667eea;
+            text-align: center;
+            font-size: 1.1em;
+        }
+        
+        .formula-inline {
+            background: #f0f4ff;
+            padding: 3px 8px;
+            border-radius: 4px;
+            margin: 0 3px;
+        }
+        
+        ul {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+        
+        li {
+            margin-bottom: 10px;
+            color: #555;
+            font-size: 1.05em;
+        }
+        
+        .key-point {
+            background: #fff9e6;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            border-left: 4px solid #f39c12;
+            font-weight: 500;
+        }
+        
+        .highlight {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            border-left: 4px solid #3498db;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            font-weight: 600;
+            font-size: 1.05em;
+        }
+        
+        tr:hover {
+            background: #f5f5f5;
+        }
+        
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .steps {
+            background: #e8f8f5;
+            padding: 25px;
+            border-radius: 8px;
+            border-left: 5px solid #16a085;
+            margin: 20px 0;
+        }
+        
+        .steps ol {
+            margin-left: 30px;
+        }
+        
+        .steps li {
+            margin-bottom: 15px;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+        
+        hr {
+            border: none;
+            border-top: 2px solid #e0e0e0;
+            margin: 40px 0;
+        }
+        
+        .tip {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+        
+        .tip strong {
+            font-size: 1.1em;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                max-width: 100%;
+                padding: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Linear Regression Weight Updates Guide</h1>
+        
+        <div class="intro">
+            <p>Great — <strong>for linear regression</strong>, weight-update is <em>much simpler</em> than for a neural network. Below is the <strong>cleanest possible explanation</strong> of how to update weights for linear regression.</p>
+        </div>
+
+        <hr>
+
+        <div class="section">
+            <h2>✅ Linear Regression Model</h2>
+            
+            <p>If you have inputs:</p>
+            <div class="formula-block">$$x_1, x_2, \dots, x_n$$</div>
+            
+            <p><strong>Prediction:</strong></p>
+            <div class="formula-block">$$\hat{y} = w_1 x_1 + w_2 x_2 + \dots + w_n x_n + b$$</div>
+            
+            <p><strong>Loss (Mean Squared Error):</strong></p>
+            <div class="formula-block">$$L = \frac{1}{2}(\hat{y} - y)^2$$</div>
+        </div>
+
+        <hr>
+
+        <div class="section">
+            <h2>✅ Gradient Descent Update Formula</h2>
+            
+            <h3>For each weight ($w_i$):</h3>
+            <div class="formula-block">$$\frac{\partial L}{\partial w_i} = (\hat{y} - y)x_i$$</div>
+            
+            <h3>For bias:</h3>
+            <div class="formula-block">$$\frac{\partial L}{\partial b} = (\hat{y} - y)$$</div>
+            
+            <h3>Update rule:</h3>
+            <div class="formula-block">$$w_i \leftarrow w_i - \eta (\hat{y} - y)x_i$$</div>
+            <div class="formula-block">$$b \leftarrow b - \eta (\hat{y} - y)$$</div>
+            
+            <p><strong>Where:</strong></p>
+            <ul>
+                <li><span class="formula-inline">$\eta$</span> = learning rate</li>
+                <li><span class="formula-inline">$(\hat{y} - y)$</span> = prediction error</li>
+            </ul>
+        </div>
+
+        <hr>
+
+        <div class="section">
+            <h2>🎯 Example With Two Inputs</h2>
+            
+            <p><strong>Your model:</strong></p>
+            <div class="formula-block">$$\hat{y} = w_1 x_1 + w_2 x_2 + b$$</div>
+            
+            <p><strong>Gradients:</strong></p>
+            <div class="formula-block">$$\frac{\partial L}{\partial w_1} = (\hat{y}-y)x_1$$</div>
+            <div class="formula-block">$$\frac{\partial L}{\partial w_2} = (\hat{y}-y)x_2$$</div>
+            <div class="formula-block">$$\frac{\partial L}{\partial b} = (\hat{y}-y)$$</div>
+            
+            <p><strong>Update:</strong></p>
+            <div class="formula-block">$$w_1 \leftarrow w_1 - \eta(\hat{y}-y)x_1$$</div>
+            <div class="formula-block">$$w_2 \leftarrow w_2 - \eta(\hat{y}-y)x_2$$</div>
+            <div class="formula-block">$$b \leftarrow b - \eta(\hat{y}-y)$$</div>
+        </div>
+
+        <hr>
+
+        <div class="section">
+            <h2>📌 Why It's So Much Simpler Than Neural Networks</h2>
+            
+            <p><strong>Because:</strong></p>
+            <ul>
+                <li><strong>No hidden layers</strong></li>
+                <li><strong>No activation functions</strong></li>
+                <li><strong>The loss depends directly on the weights</strong></li>
+            </ul>
+            
+            <div class="highlight">
+                <strong>Result:</strong> Backpropagation reduces to simple partial derivatives.
+            </div>
+        </div>
+
+        <hr>
+
+        <div class="section">
+            <h2>📦 Matrix Form Solution (Closed Form)</h2>
+            
+            <p>If you prefer a non-gradient solution, use the <strong>normal equation</strong>:</p>
+            <div class="formula-block">$$\theta = (X^T X)^{-1}X^T y$$</div>
+            
+            <p><strong>Where:</strong></p>
+            <ul>
+                <li><span class="formula-inline">$\theta$</span> = weight vector (all weights + bias)</li>
+                <li><span class="formula-inline">$X$</span> = input matrix (with bias column of 1s)</li>
+                <li><span class="formula-inline">$y$</span> = target vector</li>
+            </ul>
+            
+            <div class="key-point">
+                This gives the <strong>optimal weights directly</strong> without iteration!
+            </div>
+        </div>
+
+        <hr>
+
+        <div class="section">
+            <h2>⚡ Key Takeaways</h2>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Aspect</th>
+                        <th>Linear Regression</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Gradient Formula</strong></td>
+                        <td>$$\frac{\partial L}{\partial w_i} = (\hat{y} - y)x_i$$</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Update Rule</strong></td>
+                        <td>$$w_i \leftarrow w_i - \eta (\hat{y} - y)x_i$$</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Complexity</strong></td>
+                        <td>$O(n)$ per update (n = features)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Closed Form</strong></td>
+                        <td>$$\theta = (X^T X)^{-1}X^T y$$</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Convergence</strong></td>
+                        <td>Guaranteed (convex optimization)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <hr>
+
+        <div class="steps">
+            <h2 style="background: none; color: #16a085; padding: 0; margin-bottom: 20px;">🔧 Implementation Steps</h2>
+            
+            <ol>
+                <li><strong>Initialize</strong> weights $w$ and bias $b$ to 0 or small random values</li>
+                <li><strong>For each training sample</strong> $(x, y)$:
+                    <ul style="margin-top: 10px; margin-bottom: 10px;">
+                        <li>Compute prediction: $\hat{y} = w_1 x_1 + w_2 x_2 + \dots + b$</li>
+                        <li>Calculate error: $\text{error} = \hat{y} - y$</li>
+                        <li>Update each weight: $w_i := w_i - \eta \cdot \text{error} \cdot x_i$</li>
+                        <li>Update bias: $b := b - \eta \cdot \text{error}$</li>
+                    </ul>
+                </li>
+                <li><strong>Repeat</strong> until convergence</li>
+            </ol>
+        </div>
+
+        <hr>
+
+        <div class="section">
+            <h2>💡 Why Gradient Descent vs Closed Form?</h2>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Method</th>
+                        <th>Pros</th>
+                        <th>Cons</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Gradient Descent</strong></td>
+                        <td>Works with large data, extensible to neural networks</td>
+                        <td>Needs tuning learning rate $\eta$</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Closed Form</strong></td>
+                        <td>Finds optimal solution instantly</td>
+                        <td>Requires matrix inversion, fails with huge data</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="tip">
+                <strong>Use closed form</strong> when data fits in memory. <strong>Use gradient descent</strong> for big data or when extending to deep learning.
+            </div>
+        </div>
+    </div>
+</body>
+</html>

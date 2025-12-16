@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backpropagation Across Network Depths</title>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.8;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 60px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        h1 {
+            font-size: 2.8em;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        h2 {
+            font-size: 2em;
+            color: #fff;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            margin-top: 45px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+        
+        h3 {
+            font-size: 1.4em;
+            color: #667eea;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            padding-left: 15px;
+        }
+        
+        p {
+            margin-bottom: 15px;
+            color: #555;
+            font-size: 1.05em;
+            line-height: 1.8;
+        }
+        
+        .intro {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 5px solid #667eea;
+            font-size: 1.05em;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+            padding: 25px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .section:nth-child(odd) {
+            border-left-color: #667eea;
+        }
+        
+        .section:nth-child(even) {
+            border-left-color: #764ba2;
+        }
+        
+        .formula-block {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 2px solid #667eea;
+            text-align: center;
+            font-size: 1.1em;
+        }
+        
+        .formula-row {
+            background: white;
+            padding: 15px;
+            margin: 12px 0;
+            border-left: 4px solid #667eea;
+            border-radius: 4px;
+        }
+        
+        ul {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+        
+        li {
+            margin-bottom: 10px;
+            color: #555;
+            font-size: 1.05em;
+        }
+        
+        .highlight {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            border-left: 4px solid #3498db;
+        }
+        
+        .insight {
+            background: #fff9e6;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            border-left: 4px solid #f39c12;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+            font-size: 0.95em;
+        }
+        
+        th {
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background: #f5f5f5;
+        }
+        
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .code-block {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+        
+        .code-block code {
+            color: #ecf0f1;
+        }
+        
+        .keyword {
+            color: #3498db;
+        }
+        
+        .comment {
+            color: #95a5a6;
+        }
+        
+        .hr-custom {
+            border: none;
+            border-top: 2px solid #e0e0e0;
+            margin: 45px 0;
+        }
+        
+        .comparison-table {
+            font-size: 0.9em;
+        }
+        
+        .comparison-table th, .comparison-table td {
+            padding: 12px;
+        }
+        
+        .network-type {
+            font-weight: 600;
+            color: #667eea;
+        }
+        
+        .pattern-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 25px 0;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+        
+        .pattern-box h3 {
+            color: white;
+            border: none;
+            padding: 0;
+            margin-bottom: 15px;
+        }
+        
+        .key-insight {
+            background: #e8f8f5;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 5px solid #16a085;
+            margin: 20px 0;
+        }
+        
+        .key-insight strong {
+            color: #16a085;
+            font-size: 1.1em;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                max-width: 100%;
+                padding: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚡ Backpropagation Across Network Depths</h1>
+        
+        <div class="intro">
+            <p>A complete comparison of how weight updates scale from <strong>linear regression</strong> to <strong>deep neural networks</strong>.</p>
+            <p style="margin-bottom: 0;">The key insight: <strong>The backpropagation algorithm stays the same</strong> — only the number of layers changes.</p>
+        </div>
+
+        <div class="pattern-box">
+            <h3>📊 The Universal Pattern</h3>
+            <p>Every network follows:</p>
+            <div style="text-align: center; font-size: 1.2em;">$$\text{Compute Loss} \rightarrow \text{Backprop Errors} \rightarrow \text{Update Weights}$$</div>
+            <p style="margin-top: 15px; margin-bottom: 0;">The depth only adds <strong>more backward passes</strong>.</p>
+        </div>
+
+        <div class="hr-custom"></div>
+
+        <div class="section">
+            <h2>Linear Regression (No Hidden Layers)</h2>
+            
+            <h3>Forward Pass</h3>
+            <div class="formula-block">$$\hat{y} = w^\top x + b$$</div>
+            
+            <h3>Error</h3>
+            <div class="formula-block">$$\delta = \hat{y} - y$$</div>
+            
+            <h3>Weight Update</h3>
+            <div class="formula-block">$$w \leftarrow w - \eta(\delta x)$$</div>
+            
+            <p><strong>Simplicity:</strong> Direct connection from input to output.</p>
+        </div>
+
+        <div class="section">
+            <h2>Neural Net with 1 Hidden Layer</h2>
+            
+            <h3>Forward Pass (Pre-activations)</h3>
+            <div class="formula-block">$$z^{(1)}_j = \sum_i w^{(1)}_{ji}x_i + b^{(1)}_j$$</div>
+            
+            <h3>Activation</h3>
+            <div class="formula-block">$$h^{(1)} = a(z^{(1)})$$</div>
+            <p style="text-align: center; font-style: italic;">(where $a(\cdot)$ is typically ReLU, tanh, or sigmoid)</p>
+            
+            <h3>Output</h3>
+            <div class="formula-block">$$\hat{y} = (w^{(2)})^\top h^{(1)} + b^{(2)}$$</div>
+            
+            <h3>Backpropagation</h3>
+            
+            <p><strong>Output error:</strong></p>
+            <div class="formula-block">$$\delta^{(2)} = \hat{y} - y$$</div>
+            
+            <p><strong>Hidden layer error:</strong></p>
+            <div class="formula-block">$$\delta^{(1)} = (w^{(2)}\delta^{(2)}) \odot a'(z^{(1)})$$</div>
+            <p style="text-align: center; font-size: 0.95em;">where $\odot$ is element-wise multiplication and $a'(z^{(1)})$ is the derivative of the activation.</p>
+            
+            <h3>Weight Gradients</h3>
+            <ul>
+                <li>Layer 2: $\frac{\partial L}{\partial w^{(2)}} = \delta^{(2)} h^{(1)}_j$</li>
+                <li>Layer 1: $\frac{\partial L}{\partial w^{(1)}} = \delta^{(1)} x_i$</li>
+            </ul>
+            
+            <h3>Updates</h3>
+            <div class="formula-row">$$w^{(2)} \leftarrow w^{(2)} - \eta \delta^{(2)} h^{(1)}$$</div>
+            <div class="formula-row">$$w^{(1)} \leftarrow w^{(1)} - \eta \delta^{(1)} x$$</div>
+            
+            <div class="highlight">
+                <strong>Key Pattern:</strong> Error propagates backward through the weight matrix transpose.
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Neural Net with 2 Hidden Layers</h2>
+            
+            <h3>Forward Pass</h3>
+            <div class="formula-row">$$z^{(1)}_j = \sum_i w^{(1)}_{ji}x_i + b^{(1)}_j$$</div>
+            <div class="formula-row">$$h^{(1)} = a(z^{(1)})$$</div>
+            <div class="formula-row">$$z^{(2)}_k = \sum_j w^{(2)}_{kj}h^{(1)}_j + b^{(2)}_k$$</div>
+            <div class="formula-row">$$h^{(2)} = a(z^{(2)})$$</div>
+            <div class="formula-row">$$\hat{y} = (w^{(3)})^\top h^{(2)} + b^{(3)}$$</div>
+            
+            <h3>Backpropagation</h3>
+            
+            <p><strong>Output error:</strong></p>
+            <div class="formula-block">$$\delta^{(3)} = \hat{y} - y$$</div>
+            
+            <p><strong>Layer 2 error:</strong></p>
+            <div class="formula-block">$$\delta^{(2)} = (W^{(3)})^\top \delta^{(3)} \odot a'(z^{(2)})$$</div>
+            
+            <p><strong>Layer 1 error:</strong></p>
+            <div class="formula-block">$$\delta^{(1)} = (W^{(2)})^\top \delta^{(2)} \odot a'(z^{(1)})$$</div>
+            
+            <h3>Weight Gradients</h3>
+            <ul>
+                <li>Layer 3: $\delta^{(3)} h^{(2)}$</li>
+                <li>Layer 2: $\delta^{(2)} h^{(1)}$</li>
+                <li>Layer 1: $\delta^{(1)} x$</li>
+            </ul>
+            
+            <div class="insight">
+                <strong>Observation:</strong> Same pattern as 1 hidden layer, just repeated twice.
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Neural Net with 3 Hidden Layers</h2>
+            
+            <h3>Forward Pass</h3>
+            <div class="formula-row">$$z^{(1)} = W^{(1)}x + b^{(1)}; \quad h^{(1)} = a(z^{(1)})$$</div>
+            <div class="formula-row">$$z^{(2)} = W^{(2)}h^{(1)} + b^{(2)}; \quad h^{(2)} = a(z^{(2)})$$</div>
+            <div class="formula-row">$$z^{(3)} = W^{(3)}h^{(2)} + b^{(3)}; \quad h^{(3)} = a(z^{(3)})$$</div>
+            <div class="formula-row">$$\hat{y} = (w^{(4)})^\top h^{(3)} + b^{(4)}$$</div>
+            
+            <h3>Backpropagation</h3>
+            
+            <p><strong>Output error:</strong></p>
+            <div class="formula-block">$$\delta^{(4)} = \hat{y} - y$$</div>
+            
+            <p><strong>Layer errors (in reverse order):</strong></p>
+            <div class="formula-row">$$\delta^{(3)} = (W^{(4)})^\top \delta^{(4)} \odot a'(z^{(3)})$$</div>
+            <div class="formula-row">$$\delta^{(2)} = (W^{(3)})^\top \delta^{(3)} \odot a'(z^{(2)})$$</div>
+            <div class="formula-row">$$\delta^{(1)} = (W^{(2)})^\top \delta^{(2)} \odot a'(z^{(1)})$$</div>
+            
+            <h3>Weight Gradients</h3>
+            <ul>
+                <li>Layer 4: $\delta^{(4)} h^{(3)}$</li>
+                <li>Layer 3: $\delta^{(3)} h^{(2)}$</li>
+                <li>Layer 2: $\delta^{(2)} h^{(1)}$</li>
+                <li>Layer 1: $\delta^{(1)} x$</li>
+            </ul>
+            
+            <h3>Updates (Gradient Descent)</h3>
+            <div class="formula-block">$$w^{(\ell)} \leftarrow w^{(\ell)} - \eta \nabla w^{(\ell)}$$</div>
+            
+            <div class="insight">
+                <strong>The update rule NEVER changes</strong> — only the depth changes.
+            </div>
+        </div>
+
+        <div class="hr-custom"></div>
+
+        <div class="pattern-box">
+            <h3>🎯 The Universal Backpropagation Pattern</h3>
+            <p>Regardless of network depth:</p>
+            
+            <ol style="margin-left: 30px; margin-bottom: 20px;">
+                <li><strong>Forward Pass:</strong> Compute all activations $h^{(\ell)}$ layer by layer</li>
+                <li><strong>Output Error:</strong> $\delta^{(L)} = \hat{y} - y$ (where $L$ is last layer)</li>
+                <li><strong>Backprop:</strong> For each layer $\ell$ going backward: $$\delta^{(\ell)} = (W^{(\ell+1)})^\top \delta^{(\ell+1)} \odot a'(z^{(\ell)})$$</li>
+                <li><strong>Gradient:</strong> For each weight matrix: $$\frac{\partial L}{\partial W^{(\ell)}} = \delta^{(\ell)} (a^{(\ell-1)})^\top$$</li>
+                <li><strong>Update:</strong> $$W^{(\ell)} \leftarrow W^{(\ell)} - \eta \frac{\partial L}{\partial W^{(\ell)}}$$</li>
+            </ol>
+        </div>
+
+        <div class="hr-custom"></div>
+
+        <h2>📋 Comparison Table</h2>
+
+        <table class="comparison-table">
+            <thead>
+                <tr>
+                    <th>Aspect</th>
+                    <th>Linear Regression</th>
+                    <th>1 Hidden Layer</th>
+                    <th>2 Hidden Layers</th>
+                    <th>3 Hidden Layers</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Hidden Layers</strong></td>
+                    <td>❌ None</td>
+                    <td>1</td>
+                    <td>2</td>
+                    <td>3</td>
+                </tr>
+                <tr>
+                    <td><strong>Computation Depth</strong></td>
+                    <td>1 step</td>
+                    <td>2 steps</td>
+                    <td>3 steps</td>
+                    <td>4 steps</td>
+                </tr>
+                <tr>
+                    <td><strong>Backprop Steps</strong></td>
+                    <td>1</td>
+                    <td>2</td>
+                    <td>3</td>
+                    <td>4</td>
+                </tr>
+                <tr>
+                    <td><strong>Expressiveness</strong></td>
+                    <td>Linear only</td>
+                    <td>Non-linear</td>
+                    <td>More non-linear</td>
+                    <td>Even more</td>
+                </tr>
+                <tr>
+                    <td><strong>Training Difficulty</strong></td>
+                    <td>✅ Easy</td>
+                    <td>Medium</td>
+                    <td>Hard</td>
+                    <td>Very hard</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="hr-custom"></div>
+
+        <h2>⚡ Key Insights</h2>
+
+        <div class="key-insight">
+            <h3 style="border: none; padding: 0; color: #16a085;">1. The Rule Stays The Same</h3>
+            <p>Whether it's linear regression or a 10-layer network:</p>
+            <div style="text-align: center; margin: 15px 0;">$$w \leftarrow w - \eta \cdot (\text{error}) \cdot (\text{input to that layer})$$</div>
+        </div>
+
+        <div class="key-insight">
+            <h3 style="border: none; padding: 0; color: #16a085;">2. Error Propagates Backward</h3>
+            <p>Each layer's error depends on:</p>
+            <ul style="margin-left: 30px;">
+                <li>The <strong>error from the next layer</strong> (backward)</li>
+                <li>The <strong>weights connecting to the next layer</strong> (transposed)</li>
+                <li>The <strong>derivative of the activation function</strong></li>
+            </ul>
+        </div>
+
+        <div class="key-insight">
+            <h3 style="border: none; padding: 0; color: #16a085;">3. Depth Adds Expressiveness but Complexity</h3>
+            <ul style="margin-left: 30px;">
+                <li><strong>More layers</strong> = can learn more complex patterns</li>
+                <li><strong>But</strong> vanishing gradient becomes a problem</li>
+                <li><strong>Solutions:</strong> ReLU, batch normalization, careful initialization</li>
+            </ul>
+        </div>
+
+        <div class="key-insight">
+            <h3 style="border: none; padding: 0; color: #16a085;">4. Gradient Descent is Universal</h3>
+            <p>The learning rule:</p>
+            <div style="text-align: center; margin: 15px 0;">$$w \leftarrow w - \eta \nabla_w L$$</div>
+            <p style="margin-bottom: 0;">works for <strong>any depth</strong> — no modification needed!</p>
+        </div>
+
+        <div class="hr-custom"></div>
+
+        <h2>💡 Why This Matters</h2>
+
+        <p>Understanding this pattern helps you:</p>
+        <ul>
+            <li><strong>Design networks</strong> without memorizing formulas</li>
+            <li><strong>Debug training issues</strong> (vanishing gradients, dead ReLUs, etc.)</li>
+            <li><strong>Extend to new architectures</strong> (CNNs, RNNs, Transformers all use the same principle)</li>
+            <li><strong>Implement backpropagation</strong> from scratch</li>
+        </ul>
+
+        <div class="hr-custom"></div>
+
+        <h2>🔧 Implementation Pseudocode</h2>
+
+        <div class="code-block"><code><span class="keyword">Algorithm:</span> Backpropagation (for any depth)
+
+<span class="keyword">FORWARD PASS:</span>
+  <span class="keyword">for</span> each layer ℓ = 1 to L:
+    z^(ℓ) = W^(ℓ) * a^(ℓ-1) + b^(ℓ)
+    a^(ℓ) = activation(z^(ℓ))
+  
+  ŷ = output_layer(a^(L))
+
+<span class="keyword">BACKWARD PASS:</span>
+  δ^(L) = ŷ - y                    <span class="comment">// output error</span>
+  
+  <span class="keyword">for</span> each layer ℓ = L-1 down to 1:
+    δ^(ℓ) = (W^(ℓ+1))^T δ^(ℓ+1) ⊙ a'(z^(ℓ))
+
+<span class="keyword">GRADIENT COMPUTATION:</span>
+  <span class="keyword">for</span> each layer ℓ = 1 to L:
+    ∇W^(ℓ) = δ^(ℓ) * (a^(ℓ-1))^T
+    ∇b^(ℓ) = δ^(ℓ)
+
+<span class="keyword">WEIGHT UPDATE:</span>
+  <span class="keyword">for</span> each layer ℓ = 1 to L:
+    W^(ℓ) ← W^(ℓ) - η * ∇W^(ℓ)
+    b^(ℓ) ← b^(ℓ) - η * ∇b^(ℓ)</code></div>
+
+        <div class="hr-custom"></div>
+
+        <h2>📌 Summary</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Network Type</th>
+                    <th>Core Formula</th>
+                    <th>Gradient Update</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="network-type">Linear Regression</td>
+                    <td>$$\hat{y} = w^\top x + b$$</td>
+                    <td>$$w \leftarrow w - \eta(\hat{y} - y)x$$</td>
+                </tr>
+                <tr>
+                    <td class="network-type">1 Hidden Layer</td>
+                    <td>$$\hat{y} = w^{(2)} a(w^{(1)} x)$$</td>
+                    <td>Backprop error once</td>
+                </tr>
+                <tr>
+                    <td class="network-type">2 Hidden Layers</td>
+                    <td>$$\hat{y} = w^{(3)} a(w^{(2)} a(w^{(1)} x))$$</td>
+                    <td>Backprop error twice</td>
+                </tr>
+                <tr>
+                    <td class="network-type">N Hidden Layers</td>
+                    <td>$$\hat{y} = w^{(N+1)} a(\cdots a(w^{(1)} x))$$</td>
+                    <td>Backprop error N times</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="pattern-box" style="margin-top: 30px;">
+            <h3 style="color: white; border: none; padding: 0;">✨ The Core Insight</h3>
+            <p style="font-size: 1.1em;"><strong>The pattern is always the same</strong> — depth just means more repetitions of the same algorithm.</p>
+        </div>
+    </div>
+</body>
+</html>
